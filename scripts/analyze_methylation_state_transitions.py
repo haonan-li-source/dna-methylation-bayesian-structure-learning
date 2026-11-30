@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 ROOT = Path.cwd()
-OUT_DIR = ROOT / "outputs" / "methylation_class_markov_tasks_2_3"
+OUT_DIR = ROOT / "outputs" / "methylation_state_transition_analysis"
 CHART_DIR = OUT_DIR / "png_charts"
 SUMMARY_PATH = ROOT / "outputs" / "all_dataset_analysis" / "dataset_compatibility_summary.csv"
 
@@ -604,7 +604,7 @@ aperiodic. However, the estimated matrix should be interpreted as a local
 empirical summary of adjacent CpG dependence. It does not by itself prove that
 the full genomic CpG sequence follows a stationary first-order Markov chain.
 """
-    (OUT_DIR / "tasks_2_3_methylation_class_markov_en.tex").write_text(tex, encoding="utf-8")
+    (OUT_DIR / "methylation_state_transition_analysis_en.tex").write_text(tex, encoding="utf-8")
 
 
 def write_chinese_notes(tables: dict[str, list[dict[str, Any]]]) -> None:
@@ -649,7 +649,7 @@ MC1 和 MC2 里面虽然状态的 methylated CpG 数量一样，但位置不同�
 
 需要注意：这个 transition matrix 可以作为局部相邻 CpG 依赖的经验总结，但不能单独证明整条 genome CpG chain 一定是 stationary first-order Markov chain。
 """
-    (OUT_DIR / "tasks_2_3_chinese_notes.md").write_text(text, encoding="utf-8")
+    (OUT_DIR / "methylation_state_transition_notes_zh-CN.md").write_text(text, encoding="utf-8")
 
 
 def main() -> None:
@@ -688,8 +688,8 @@ def main() -> None:
                 "Path": str(CHART_DIR / "empirical_markov_transition_matrix.png"),
             },
         ],
-        "latex_file": str(OUT_DIR / "tasks_2_3_methylation_class_markov_en.tex"),
-        "chinese_notes": str(OUT_DIR / "tasks_2_3_chinese_notes.md"),
+        "latex_file": str(OUT_DIR / "methylation_state_transition_analysis_en.tex"),
+        "chinese_notes": str(OUT_DIR / "methylation_state_transition_notes_zh-CN.md"),
     }
     (OUT_DIR / "workbook_data.json").write_text(
         json.dumps(clean_json_value(workbook_data), indent=2, ensure_ascii=False),
@@ -697,9 +697,9 @@ def main() -> None:
     )
     manifest = {
         "output_dir": str(OUT_DIR),
-        "xlsx_planned": str(OUT_DIR / "tasks_2_3_methylation_class_markov_summary.xlsx"),
-        "latex": str(OUT_DIR / "tasks_2_3_methylation_class_markov_en.tex"),
-        "chinese_notes": str(OUT_DIR / "tasks_2_3_chinese_notes.md"),
+        "xlsx_planned": str(OUT_DIR / "methylation_state_transition_summary.xlsx"),
+        "latex": str(OUT_DIR / "methylation_state_transition_analysis_en.tex"),
+        "chinese_notes": str(OUT_DIR / "methylation_state_transition_notes_zh-CN.md"),
         "charts": workbook_data["charts"],
         "csv_files": [str(OUT_DIR / f"{name}.csv") for name in tables],
     }

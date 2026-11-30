@@ -20,7 +20,11 @@ This ongoing research asks whether the local dependence structure inferred from 
 
 ![Pair-weighted structural agreement across scoring methods](figures/weighted_compatibility.png)
 
-Pair weighting answers how often two comparable windows agree across all observed pairs; the equal-weight dataset mean gives every dataset the same influence. Both are reported because dataset sizes vary substantially. Under either weighting scheme, BDeu produced the most consistent adjacent-window structures.
+Pair weighting answers how often two comparable windows agree across all observed pairs; the equal-weight dataset mean gives every dataset the same influence. Both are reported because dataset sizes vary substantially. **Under either weighting scheme, BDeu produced the most consistent adjacent-window structures.**
+
+![Valid triplets and comparable adjacent-window pairs](figures/valid_triplets_vs_comparable_pairs.png)
+
+The second figure makes the analysis denominator explicit: a pair is comparable only when two retained triplets are consecutive and lie on the same chromosome. This produced **461,271 comparable adjacent-window pairs** after accounting for triplet-index gaps and chromosome boundaries.
 
 ## What I implemented
 
@@ -31,11 +35,34 @@ Pair weighting answers how often two comparable windows agree across all observe
 - Empirical transition matrices for eight methylation states and a category-level Markov representation.
 - Reproducible result tables and publication-ready figures.
 
-The fitted local state process produced P(1 to 1) = 0.8369, P(0 to 0) = 0.3858, and stationary methylated-state probability pi1 = 0.7902. These values describe persistence within this fitted local model; they are not genome-wide causal estimates.
+## Local Markov-chain derivation
+
+For a binary CpG triplet $X=(X_1,X_2,X_3)\in\{0,1\}^3$, the analysis retains all eight ordered states rather than collapsing triplets that contain the same number of methylated sites. For each triplet state with observed count $n_{abc}$, I counted both adjacent transitions:
+
+$$
+C_{uv}=\sum_{a,b,c}n_{abc}\left[\mathbf{1}\{a=u,b=v\}+\mathbf{1}\{b=u,c=v\}\right].
+$$
+
+Row normalization gives the empirical local transition matrix $\widehat P_{uv}=C_{uv}/\sum_v C_{uv}$. Across all input triplets:
+
+| From state | To 0 | To 1 |
+|---|---:|---:|
+| 0 | 0.3858 | 0.6142 |
+| 1 | 0.1631 | 0.8369 |
+
+Solving $\pi=\pi\widehat P$ with $\pi_0+\pi_1=1$ gives $\pi=(0.2098,\ 0.7902)$. Because both cross-state probabilities are positive, this fitted two-state chain is irreducible; positive self-transition probabilities also make it aperiodic, so the stationary distribution is unique.
+
+![Empirical local Markov transition matrix](figures/empirical_markov_transition_matrix.png)
+
+**The main descriptive result is strong local persistence in the methylated state: $P(1\rightarrow1)=0.8369$, with stationary methylated-state probability $\pi_1=0.7902$.** This is a local empirical summary constructed from adjacent positions inside observed triplets—not evidence that the complete genomic CpG sequence is a stationary first-order Markov chain, and not a genome-wide causal estimate.
 
 ## What the results mean
 
-The agreement analysis supports a narrow but useful conclusion: adjacent windows that share CpG sites usually preserve a compatible local dependence pattern, and BDeu is the most stable of the three scoring criteria in this dataset collection. The separate eight-state symbolic model shows why that empirical stability should not be over-interpreted. Exchangeability of methylation positions does not imply that CpG sites are independent, and without additional parameter restrictions the stationary joint distribution generally has no conditional independences. A faithful three-node Bayesian network is therefore usually complete; category-level methylation dynamics alone cannot identify a unique sparse graph or a causal direction.
+The agreement analysis supports a narrow but useful conclusion: **adjacent windows that share CpG sites usually preserve a compatible local dependence pattern, and BDeu is the most stable of the three scoring criteria in this dataset collection.** The separate eight-state symbolic model shows why that empirical stability should not be over-interpreted. Exchangeability of methylation positions does not imply that CpG sites are independent, and without additional parameter restrictions the stationary joint distribution generally has no conditional independences. A faithful three-node Bayesian network is therefore usually complete; category-level methylation dynamics alone cannot identify a unique sparse graph or a causal direction.
+
+![Dataset-level BIC and BDeu compatibility](figures/bic_bdeu_scatter.png)
+
+Each point represents one ENCODE dataset. The diagonal reference line shows that BDeu agreement is higher than BIC agreement for many datasets, while also making cross-dataset heterogeneity visible.
 
 ## Repository guide
 
@@ -45,13 +72,15 @@ The agreement analysis supports a narrow but useful conclusion: adjacent windows
 - [Pair-weighted compatibility table](results/weighted_average_compatibility.csv)
 - [Additional diagnostic figures](figures/)
 
-```text
-scripts/       analysis, diagnostics, transition modeling, and visualization
-figures/       selected aggregate figures
-results/       compact tables used in this README
-docs/          method definitions and analysis notes
-data/          input schema and data-access instructions
-```
+| Path | Contents |
+|---|---|
+| `scripts/` | Reproducible analysis code for DAG scoring, diagnostics, transition modeling, and visualization |
+| `figures/` | Selected aggregate figures generated from reviewed result tables |
+| `results/` | Compact CSV tables used in the README and analysis summary |
+| `docs/` | Method definitions, metric interpretation, and analysis notes |
+| `data/` | Input schema and ENCODE data-access instructions; bulk source files are not redistributed |
+
+The analysis entry points use purpose-based filenames: `analyze_all_datasets.py` runs the cross-dataset DAG analysis, `analyze_methylation_state_transitions.py` derives the eight-state and local-transition summaries, and `summarize_compatibility_and_pair_availability.py` produces weighted compatibility and denominator diagnostics.
 
 ## Reproduce the analysis
 

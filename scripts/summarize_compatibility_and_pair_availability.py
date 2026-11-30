@@ -14,7 +14,7 @@ ROOT = Path.cwd()
 ANALYSIS_DIR = ROOT / "outputs" / "all_dataset_analysis"
 SUMMARY_PATH = ANALYSIS_DIR / "dataset_compatibility_summary.csv"
 CLASS_DIR = ANALYSIS_DIR / "s_class_results"
-OUT_DIR = ANALYSIS_DIR / "board_followup_stats"
+OUT_DIR = ANALYSIS_DIR / "compatibility_and_pair_availability"
 CHART_DIR = OUT_DIR / "png_charts"
 
 METHODS = ["BIC", "AIC", "BDeu"]
@@ -499,7 +499,7 @@ def write_markdown(
         )
 
     metrics = {row["Metric"]: row for _, row in relationship_aggregate.iterrows()}
-    text = f"""# Board follow-up tasks 1-3
+    text = f"""# Compatibility and pair-availability analysis
 
 ## 1. Weighted average compatibility
 
