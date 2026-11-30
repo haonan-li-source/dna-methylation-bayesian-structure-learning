@@ -39,6 +39,12 @@ The agreement analysis supports a narrow but useful conclusion: adjacent windows
 
 ## Repository guide
 
+- [Detailed analysis summary](docs/analysis_summary.md)
+- [Dataset-level compatibility results](results/dataset_compatibility_summary.csv)
+- [Method summary statistics](results/method_summary_statistics.csv)
+- [Pair-weighted compatibility table](results/weighted_average_compatibility.csv)
+- [Additional diagnostic figures](figures/)
+
 ```text
 scripts/       analysis, diagnostics, transition modeling, and visualization
 figures/       selected aggregate figures

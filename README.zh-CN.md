@@ -39,6 +39,12 @@
 
 ## 目录与运行
 
+- [详细分析说明](docs/analysis_summary.md)
+- [数据集级结构一致性结果](results/dataset_compatibility_summary.csv)
+- [评分方法汇总统计](results/method_summary_statistics.csv)
+- [成对加权一致性表](results/weighted_average_compatibility.csv)
+- [补充诊断图](figures/)
+
 ```text
 scripts/       分析、诊断、转移建模和可视化
 figures/       主要结果图
