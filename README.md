@@ -32,7 +32,8 @@ The second figure makes the analysis denominator explicit: a pair is comparable 
 - Exhaustive scoring of all 25 three-node DAGs with BIC, AIC, and BDeu.
 - Alignment of overlapping triplets and comparison of the shared two-node structure.
 - Dataset-level and pair-weighted summaries with diagnostics for skipped observations.
-- Empirical transition matrices for eight methylation states and a category-level Markov representation.
+- Extension of the birth–death Markov model defined over methylation classes to an eight-state symbolic transition system for ordered three-site methylation patterns.
+- Empirical local transition matrices and stationary-distribution analysis for the eight-state representation.
 - Reproducible result tables and publication-ready figures.
 
 ## Local Markov-chain derivation
@@ -58,7 +59,7 @@ Solving $\pi=\pi\widehat P$ with $\pi_0+\pi_1=1$ gives $\pi=(0.2098,\ 0.7902)$. 
 
 ## What the results mean
 
-The agreement analysis supports a narrow but useful conclusion: **adjacent windows that share CpG sites usually preserve a compatible local dependence pattern, and BDeu is the most stable of the three scoring criteria in this dataset collection.** The separate eight-state symbolic model shows why that empirical stability should not be over-interpreted. Exchangeability of methylation positions does not imply that CpG sites are independent, and without additional parameter restrictions the stationary joint distribution generally has no conditional independences. A faithful three-node Bayesian network is therefore usually complete; category-level methylation dynamics alone cannot identify a unique sparse graph or a causal direction.
+The agreement analysis supports a narrow but useful conclusion: **adjacent windows that share CpG sites usually preserve a compatible local dependence pattern, and BDeu is the most stable of the three scoring criteria in this dataset collection.** The theoretical extension begins with a birth–death Markov model on methylation-count classes and expands it to the eight ordered three-site states. This symbolic model shows why the empirical stability should not be over-interpreted. Exchangeability of methylation positions does not imply that CpG sites are independent, and without additional parameter restrictions the stationary joint distribution generally has no conditional independences. A faithful three-node Bayesian network is therefore usually complete; methylation-class dynamics alone cannot identify a unique sparse graph or a causal direction.
 
 ![Dataset-level BIC and BDeu compatibility](figures/bic_bdeu_scatter.png)
 
