@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import math
@@ -652,7 +653,57 @@ MC1 和 MC2 里面虽然状态的 methylated CpG 数量一样，但位置不同�
     (OUT_DIR / "methylation_state_transition_notes_zh-CN.md").write_text(text, encoding="utf-8")
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description=(
+            "Summarize the eight observed CpG-triplet configurations and estimate "
+            "the empirical two-state transition matrix for adjacent positions."
+        )
+    )
+    parser.add_argument(
+        "--input-dir",
+        type=Path,
+        default=Path.cwd(),
+        help="Directory containing ENCODE triplet files named ENCFF*.tsv (default: current directory).",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Output directory (default: <input-dir>/outputs/methylation_state_transition_analysis).",
+    )
+    parser.add_argument(
+        "--summary-path",
+        type=Path,
+        default=None,
+        help=(
+            "Optional dataset compatibility summary used for experiment and tissue metadata "
+            "(default: <input-dir>/outputs/all_dataset_analysis/dataset_compatibility_summary.csv)."
+        ),
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    global ROOT, OUT_DIR, CHART_DIR, SUMMARY_PATH
+
+    args = parse_args()
+    ROOT = args.input_dir.resolve()
+    OUT_DIR = (args.output_dir or ROOT / "outputs" / "methylation_state_transition_analysis").resolve()
+    CHART_DIR = OUT_DIR / "png_charts"
+    SUMMARY_PATH = (
+        args.summary_path
+        or ROOT / "outputs" / "all_dataset_analysis" / "dataset_compatibility_summary.csv"
+    ).resolve()
+
+    if not ROOT.is_dir():
+        raise SystemExit(f"Input directory does not exist: {ROOT}")
+    if not any(ROOT.glob("ENCFF*.tsv")):
+        raise SystemExit(
+            f"No ENCFF*.tsv files found in {ROOT}. "
+            "Download and arrange the inputs described in data/README.md, then pass their directory with --input-dir."
+        )
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     CHART_DIR.mkdir(parents=True, exist_ok=True)
 

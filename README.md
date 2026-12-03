@@ -4,6 +4,8 @@
 
 This ongoing research asks whether the local dependence structure inferred from three adjacent CpG sites remains stable when the genomic window moves forward by one site. The question matters because a local model is useful only if its structure is not entirely determined by one arbitrary window boundary. Under the supervision of Prof. Pearson Antony, I built the analysis pipeline combining exhaustive three-node DAG scoring, adjacent-window compatibility analysis, and methylation-state transition modeling.
 
+![Project presentation cover showing DNA methylation, Bayesian networks, and stochastic dynamics](figures/project-presentation-cover.jpg)
+
 ## Results at a glance
 
 | Analysis quantity | Result |
@@ -32,13 +34,17 @@ The second figure makes the analysis denominator explicit: a pair is comparable 
 - Exhaustive scoring of all 25 three-node DAGs with BIC, AIC, and BDeu.
 - Alignment of overlapping triplets and comparison of the shared two-node structure.
 - Dataset-level and pair-weighted summaries with diagnostics for skipped observations.
-- Extension of the birth–death Markov model defined over methylation classes to an eight-state symbolic transition system for ordered three-site methylation patterns.
-- Empirical local transition matrices and stationary-distribution analysis for the eight-state representation.
+- A symbolic one-triplet expansion of a methylation-class birth–death model to eight ordered states, with its stationary joint distribution derived under a position-exchangeability assumption.
+- A separate empirical two-state transition summary for adjacent CpG positions within observed triplets.
 - Reproducible result tables and publication-ready figures.
 
-## Local Markov-chain derivation
+## Two distinct Markov analyses
 
-For a binary CpG triplet $X=(X_1,X_2,X_3)\in\{0,1\}^3$, the analysis retains all eight ordered states rather than collapsing triplets that contain the same number of methylated sites. For each triplet state with observed count $n_{abc}$, I counted both adjacent transitions:
+The project uses two Markov formulations for different purposes. Keeping them separate avoids treating an empirical local summary as though it were the fitted version of the theoretical eight-state model.
+
+### Empirical local two-state summary
+
+For a binary CpG triplet $X=(X_1,X_2,X_3)\in\{0,1\}^3$, the data contain eight ordered configurations. To summarize local adjacency, I used the observed count $n_{abc}$ of each configuration and counted the two within-triplet transitions, $X_1\rightarrow X_2$ and $X_2\rightarrow X_3$:
 
 $$
 C_{uv}=\sum_{a,b,c}n_{abc}\left[\mathbf{1}\{a=u,b=v\}+\mathbf{1}\{b=u,c=v\}\right].
@@ -57,9 +63,36 @@ Solving $\pi=\pi\widehat P$ with $\pi_0+\pi_1=1$ gives $\pi=(0.2098,\ 0.7902)$. 
 
 **The main descriptive result is strong local persistence in the methylated state: $P(1\rightarrow1)=0.8369$, with stationary methylated-state probability $\pi_1=0.7902$.** This is a local empirical summary constructed from adjacent positions inside observed triplets—not evidence that the complete genomic CpG sequence is a stationary first-order Markov chain, and not a genome-wide causal estimate.
 
+### Symbolic one-triplet eight-state extension
+
+The theoretical analysis follows one fixed triplet from time $t$ to $t+1$. It starts from four methylation-count classes:
+
+| Class | Ordered states |
+|---|---|
+| $MC_0$ | $000$ |
+| $MC_1$ | $001,010,100$ |
+| $MC_2$ | $011,101,110$ |
+| $MC_3$ | $111$ |
+
+The class-level model permits one methylation gain, one loss, or no class change in a single step. Under a position-exchangeability assumption, each class-level gain or loss probability is divided equally among the eligible CpG positions. This produces a symbolic $8\times8$ transition matrix for the same triplet, rather than a sliding-window transition such as $abc\rightarrow bc0$ or $abc\rightarrow bc1$.
+
+If $(q_0,q_1,q_2,q_3)$ is the stationary distribution over methylation classes, the eight-state stationary distribution is
+
+$$
+\pi_{000}=q_0,\qquad
+\pi_{001}=\pi_{010}=\pi_{100}=\frac{q_1}{3},
+$$
+
+$$
+\pi_{011}=\pi_{101}=\pi_{110}=\frac{q_2}{3},\qquad
+\pi_{111}=q_3.
+$$
+
+This is a symbolic theoretical result, not an eight-state numerical fit to the ENCODE data. The [full derivation](docs/one-triplet-symbolic-markov-derivation.md) gives the assumptions, the complete transition matrix, the birth–death stationary ratios, and the Bayesian-network implication.
+
 ## What the results mean
 
-The agreement analysis supports a narrow but useful conclusion: **adjacent windows that share CpG sites usually preserve a compatible local dependence pattern, and BDeu is the most stable of the three scoring criteria in this dataset collection.** The theoretical extension begins with a birth–death Markov model on methylation-count classes and expands it to the eight ordered three-site states. This symbolic model shows why the empirical stability should not be over-interpreted. Exchangeability of methylation positions does not imply that CpG sites are independent, and without additional parameter restrictions the stationary joint distribution generally has no conditional independences. A faithful three-node Bayesian network is therefore usually complete; methylation-class dynamics alone cannot identify a unique sparse graph or a causal direction.
+The agreement analysis supports a narrow but useful conclusion: **adjacent windows that share CpG sites usually preserve a compatible local dependence pattern, and BDeu is the most stable of the three scoring criteria in this dataset collection.** The separate theoretical extension shows why this stability should not be over-interpreted. Under the stated position-exchangeability assumption, exchangeability does not imply CpG independence. Without additional parameter restrictions, the stationary joint distribution generally has no conditional independences. For generic positive parameters, a faithful three-node Bayesian network is therefore complete; methylation-class dynamics alone cannot identify a unique sparse graph or a causal direction.
 
 ![Dataset-level BIC and BDeu compatibility](figures/bic_bdeu_scatter.png)
 
@@ -68,6 +101,7 @@ Each point represents one ENCODE dataset. The diagonal reference line shows that
 ## Repository guide
 
 - [Detailed analysis summary](docs/analysis_summary.md)
+- [Symbolic one-triplet eight-state derivation](docs/one-triplet-symbolic-markov-derivation.md)
 - [Dataset-level compatibility results](results/dataset_compatibility_summary.csv)
 - [Method summary statistics](results/method_summary_statistics.csv)
 - [Pair-weighted compatibility table](results/weighted_average_compatibility.csv)
@@ -81,16 +115,17 @@ Each point represents one ENCODE dataset. The diagonal reference line shows that
 | `docs/` | Method definitions, metric interpretation, and analysis notes |
 | `data/` | Input schema and ENCODE data-access instructions; bulk source files are not redistributed |
 
-The analysis entry points use purpose-based filenames: `analyze_all_datasets.py` runs the cross-dataset DAG analysis, `analyze_methylation_state_transitions.py` derives the eight-state and local-transition summaries, and `summarize_compatibility_and_pair_availability.py` produces weighted compatibility and denominator diagnostics.
+The analysis entry points use purpose-based filenames: `analyze_all_datasets.py` runs the cross-dataset DAG analysis, `analyze_methylation_state_transitions.py` summarizes the eight observed configurations and estimates the empirical two-state local transition matrix, and `summarize_compatibility_and_pair_availability.py` produces weighted compatibility and denominator diagnostics. The symbolic one-triplet extension is documented separately because it is a theoretical derivation rather than an empirical fit.
 
 ## Reproduce the analysis
 
 ```bash
 python -m pip install -r requirements.txt
 python scripts/analyze_all_datasets.py --help
+python scripts/analyze_methylation_state_transitions.py --help
 ```
 
-The full run expects locally downloaded ENCODE files in the schema described in [`data/README.md`](data/README.md). Bulk source files are not redistributed here.
+The full run expects locally downloaded ENCODE files in the schema described in [`data/README.md`](data/README.md). For example, after placing the `ENCFF*.tsv` files in one directory, run `python scripts/analyze_methylation_state_transitions.py --input-dir /path/to/encode-triplets`. Bulk source files are not redistributed here.
 
 ## My role
 
