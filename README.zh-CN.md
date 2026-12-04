@@ -46,9 +46,9 @@
 
 对二元 CpG 三元组 $X=(X_1,X_2,X_3)\in\{0,1\}^3$，数据中共有八种有序配置。为概括局部相邻关系，我利用每种配置 $(a,b,c)$ 的观测计数 $n_{abc}$，统计三元组内部的两段转移 $X_1\rightarrow X_2$ 与 $X_2\rightarrow X_3$：
 
-$$
+```math
 C_{uv}=\sum_{a,b,c}n_{abc}\left[\mathbf{1}\{a=u,b=v\}+\mathbf{1}\{b=u,c=v\}\right].
-$$
+```
 
 按起始状态进行行归一化，得到 $\widehat P_{uv}=C_{uv}/\sum_v C_{uv}$。全部输入三元组对应的经验转移矩阵为：
 
@@ -78,15 +78,15 @@ $$
 
 若 $(q_0,q_1,q_2,q_3)$ 是四个甲基化类别的平稳分布，则八状态平稳分布为
 
-$$
+```math
 \pi_{000}=q_0,\qquad
 \pi_{001}=\pi_{010}=\pi_{100}=\frac{q_1}{3},
-$$
+```
 
-$$
+```math
 \pi_{011}=\pi_{101}=\pi_{110}=\frac{q_2}{3},\qquad
 \pi_{111}=q_3.
-$$
+```
 
 这是符号理论结果，并非根据 ENCODE 数据拟合得到的八状态数值模型。[完整推导](docs/one-triplet-symbolic-markov-derivation.md)列出了模型假设、完整转移矩阵、birth–death 平稳比例及其对贝叶斯网络结构的含义。
 

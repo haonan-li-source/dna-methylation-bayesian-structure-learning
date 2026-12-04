@@ -46,9 +46,9 @@ The project uses two Markov formulations for different purposes. Keeping them se
 
 For a binary CpG triplet $X=(X_1,X_2,X_3)\in\{0,1\}^3$, the data contain eight ordered configurations. To summarize local adjacency, I used the observed count $n_{abc}$ of each configuration and counted the two within-triplet transitions, $X_1\rightarrow X_2$ and $X_2\rightarrow X_3$:
 
-$$
+```math
 C_{uv}=\sum_{a,b,c}n_{abc}\left[\mathbf{1}\{a=u,b=v\}+\mathbf{1}\{b=u,c=v\}\right].
-$$
+```
 
 Row normalization gives the empirical local transition matrix $\widehat P_{uv}=C_{uv}/\sum_v C_{uv}$. Across all input triplets:
 
@@ -78,15 +78,15 @@ The class-level model permits one methylation gain, one loss, or no class change
 
 If $(q_0,q_1,q_2,q_3)$ is the stationary distribution over methylation classes, the eight-state stationary distribution is
 
-$$
+```math
 \pi_{000}=q_0,\qquad
 \pi_{001}=\pi_{010}=\pi_{100}=\frac{q_1}{3},
-$$
+```
 
-$$
+```math
 \pi_{011}=\pi_{101}=\pi_{110}=\frac{q_2}{3},\qquad
 \pi_{111}=q_3.
-$$
+```
 
 This is a symbolic theoretical result, not an eight-state numerical fit to the ENCODE data. The [full derivation](docs/one-triplet-symbolic-markov-derivation.md) gives the assumptions, the complete transition matrix, the birth–death stationary ratios, and the Bayesian-network implication.
 
