@@ -113,7 +113,7 @@ Each point represents one ENCODE dataset. The diagonal reference line shows that
 | `figures/` | Selected aggregate figures generated from reviewed result tables |
 | `results/` | Compact CSV tables used in the README and analysis summary |
 | `docs/` | Method definitions, metric interpretation, and analysis notes |
-| `data/` | Input schema and ENCODE data-access instructions; bulk source files are not redistributed |
+| `data/` | Input schema and data notes |
 
 The analysis entry points use purpose-based filenames: `analyze_all_datasets.py` runs the cross-dataset DAG analysis, `analyze_methylation_state_transitions.py` summarizes the eight observed configurations and estimates the empirical two-state local transition matrix, and `summarize_compatibility_and_pair_availability.py` produces weighted compatibility and denominator diagnostics. The symbolic one-triplet extension is documented separately because it is a theoretical derivation rather than an empirical fit.
 
@@ -125,7 +125,7 @@ python scripts/analyze_all_datasets.py --help
 python scripts/analyze_methylation_state_transitions.py --help
 ```
 
-The full run expects locally downloaded ENCODE files in the schema described in [`data/README.md`](data/README.md). For example, after placing the `ENCFF*.tsv` files in one directory, run `python scripts/analyze_methylation_state_transitions.py --input-dir /path/to/encode-triplets`. Bulk source files are not redistributed here.
+The source accessions originated from ENCODE, while the data owner currently keeps the complete processed research package confidential. The public repository provides the input schema, analysis code, and aggregate outputs. For a local run with appropriately formatted files, place the `ENCFF*.tsv` files in one directory and run `python scripts/analyze_methylation_state_transitions.py --input-dir /path/to/encode-triplets`.
 
 ## My role
 

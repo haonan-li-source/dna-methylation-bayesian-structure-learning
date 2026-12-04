@@ -1,6 +1,6 @@
 # Input data
 
-Bulk ENCODE files are not redistributed in this repository.
+The source accessions originated from ENCODE. The data owner currently keeps the complete processed research package confidential; this public folder documents the input structure required by the analysis code.
 
 The analysis expects one tab-separated file per dataset. Required columns identify the chromosome and triplet position and provide counts for the eight binary methylation states:
 

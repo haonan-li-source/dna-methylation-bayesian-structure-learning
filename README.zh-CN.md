@@ -113,7 +113,7 @@ C_{uv}=\sum_{a,b,c}n_{abc}\left[\mathbf{1}\{a=u,b=v\}+\mathbf{1}\{b=u,c=v\}\righ
 | `figures/` | 由已复核结果表生成的主要汇总图 |
 | `results/` | README 和分析说明使用的紧凑 CSV 结果表 |
 | `docs/` | 方法定义、指标解释与分析说明 |
-| `data/` | 输入格式与 ENCODE 数据获取说明；不重复分发大体量源文件 |
+| `data/` | 输入格式与数据说明 |
 
 主要入口脚本按功能命名：`analyze_all_datasets.py` 负责跨数据集 DAG 分析，`analyze_methylation_state_transitions.py` 汇总八种观测配置并估计经验二状态局部转移矩阵，`summarize_compatibility_and_pair_availability.py` 生成加权一致率与分母诊断。理论八状态扩展单独成文，因为它属于符号推导而不是经验拟合。
 
@@ -123,7 +123,7 @@ python scripts/analyze_all_datasets.py --help
 python scripts/analyze_methylation_state_transitions.py --help
 ```
 
-完整运行需要按 [`data/README.md`](data/README.md) 下载并整理 ENCODE 输入文件。将 `ENCFF*.tsv` 文件放在同一目录后，可运行 `python scripts/analyze_methylation_state_transitions.py --input-dir /path/to/encode-triplets`。仓库不重复分发大体量源数据。
+源数据编号来自 ENCODE，数据拥有方目前仍对完整的处理后研究数据实行保密管理。公开仓库提供输入格式、分析代码和汇总结果。使用符合格式的本地文件时，将 `ENCFF*.tsv` 放在同一目录后，可运行 `python scripts/analyze_methylation_state_transitions.py --input-dir /path/to/encode-triplets`。
 
 ## 个人职责
 
